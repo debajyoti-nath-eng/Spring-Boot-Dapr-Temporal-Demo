@@ -1,0 +1,21 @@
+server:
+  port: 8088   # 8080 is often taken (Jenkins), 8233 is the Temporal UI
+
+spring:
+  application:
+    name: temporal-demo
+  main:
+    banner-mode: off
+  temporal:
+    namespace: default
+    connection:
+      # "temporal server start-dev"; Temporal Cloud: <namespace>.<account>.tmprl.cloud:7233
+      target: 127.0.0.1:7233
+    workers-auto-discovery:
+      packages: com.example.lending.temporal
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

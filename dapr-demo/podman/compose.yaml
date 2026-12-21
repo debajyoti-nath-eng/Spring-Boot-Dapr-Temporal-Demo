@@ -1,0 +1,91 @@
+# Dapr in containers: every app gets a daprd sidecar that shares its network namespace
+# (network_mode: service:<app>), the same shape as a Kubernetes pod with an injected sidecar.
+#   mvn -pl dapr-demo -am package -DskipTests
+#   podman compose -f dapr-demo/podman/compose.yaml up -d
+name: dapr-lending
+
+x-app: &app
+  image: docker.io/library/eclipse-temurin:21-jre
+  volumes:
+    - ../target/dapr-demo-1.0.0-SNAPSHOT.jar:/app/app.jar:ro,z
+
+x-daprd: &daprd
+  image: docker.io/daprio/daprd:1.19.3
+  volumes:
+    - ./components:/components:ro,z
+    - ./config.yaml:/config/config.yaml:ro,z
+    - ./secrets:/secrets:ro,z
+
+services:
+  redis:
+    image: docker.io/library/redis:7-alpine
+    ports: ["6379:6379"]
+
+  zipkin:
+    image: docker.io/openzipkin/zipkin:3
+    ports: ["9411:9411"]
+
+  placement:            # actor placement table (Dapr Workflow runs on actors)
+    image: docker.io/daprio/dapr:1.19.3
+    command: ["./placement", "--port", "50005"]
+
+  scheduler:            # durable timers, reminders and jobs
+    image: docker.io/daprio/dapr:1.19.3
+    user: "0"
+    command: ["./scheduler", "--port", "50006", "--etcd-data-dir", "/data"]
+    volumes: ["scheduler-data:/data"]
+
+  credit-app:
+    <<: *app
+    command: ["java", "-jar", "/app/app.jar", "--spring.profiles.active=credit"]
+    ports: ["8082:8082"]
+  credit-dapr:
+    <<: *daprd
+    command: ["./daprd", "--app-id", "credit-service", "--app-port", "8082",
+              "--resources-path", "/components", "--config", "/config/config.yaml",
+              "--placement-host-address", "placement:50005",
+              "--scheduler-host-address", "scheduler:50006"]
+    network_mode: "service:credit-app"
+    depends_on: [credit-app, redis, placement, scheduler]
+
+  loan-app:
+    <<: *app
+    command: ["java", "-jar", "/app/app.jar", "--spring.profiles.active=loan"]
+    ports: ["8081:8081"]
+  loan-dapr:
+    <<: *daprd
+    command: ["./daprd", "--app-id", "loan-service", "--app-port", "8081",
+              "--resources-path", "/components", "--config", "/config/config.yaml",
+              "--placement-host-address", "placement:50005",
+              "--scheduler-host-address", "scheduler:50006"]
+    network_mode: "service:loan-app"
+    depends_on: [loan-app, redis, placement, scheduler]
+
+  notification-app:
+    <<: *app
+    command: ["java", "-jar", "/app/app.jar", "--spring.profiles.active=notification"]
+    ports: ["8083:8083"]
+  notification-dapr:
+    <<: *daprd
+    command: ["./daprd", "--app-id", "notification-service", "--app-port", "8083",
+              "--resources-path", "/components", "--config", "/config/config.yaml",
+              "--placement-host-address", "placement:50005",
+              "--scheduler-host-address", "scheduler:50006"]
+    network_mode: "service:notification-app"
+    depends_on: [notification-app, redis, placement, scheduler]
+
+  workflow-app:
+    <<: *app
+    command: ["java", "-jar", "/app/app.jar", "--spring.profiles.active=workflow"]
+    ports: ["8084:8084"]
+  workflow-dapr:
+    <<: *daprd
+    command: ["./daprd", "--app-id", "workflow-service", "--app-port", "8084",
+              "--resources-path", "/components", "--config", "/config/config.yaml",
+              "--placement-host-address", "placement:50005",
+              "--scheduler-host-address", "scheduler:50006"]
+    network_mode: "service:workflow-app"
+    depends_on: [workflow-app, redis, placement, scheduler]
+
+volumes:
+  scheduler-data:

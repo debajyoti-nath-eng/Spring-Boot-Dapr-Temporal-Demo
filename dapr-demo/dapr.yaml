@@ -1,0 +1,29 @@
+# Multi-App Run: "dapr run -f dapr.yaml" starts every app with its own sidecar.
+# Build first: mvn -pl dapr-demo -am package -DskipTests
+version: 1
+common:
+  resourcesPath: ./components
+  appLogDestination: fileAndConsole
+  daprdLogDestination: file
+apps:
+  - appID: credit-service
+    appDirPath: .
+    appPort: 8082
+    daprHTTPPort: 3502
+    daprGRPCPort: 50002
+    command: ["java", "-jar", "target/dapr-demo-1.0.0-SNAPSHOT.jar",
+              "--spring.profiles.active=credit"]
+  - appID: loan-service
+    appDirPath: .
+    appPort: 8081
+    daprHTTPPort: 3501
+    daprGRPCPort: 50001
+    command: ["java", "-jar", "target/dapr-demo-1.0.0-SNAPSHOT.jar",
+              "--spring.profiles.active=loan"]
+  - appID: notification-service
+    appDirPath: .
+    appPort: 8083
+    daprHTTPPort: 3503
+    daprGRPCPort: 50003
+    command: ["java", "-jar", "target/dapr-demo-1.0.0-SNAPSHOT.jar",
+              "--spring.profiles.active=notification"]

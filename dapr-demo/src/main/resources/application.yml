@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: dapr-demo
+  main:
+    banner-mode: off
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+---
+spring.config.activate.on-profile: loan
+server.port: 8081
+---
+spring.config.activate.on-profile: credit
+server.port: 8082
+---
+spring.config.activate.on-profile: notification
+server.port: 8083
+---
+spring.config.activate.on-profile: workflow
+server.port: 8084

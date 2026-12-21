@@ -1,0 +1,28 @@
+# Resiliency is configuration, not code: retries, timeouts and circuit breakers
+# applied by the sidecar to calls it makes on the app's behalf.
+apiVersion: dapr.io/v1alpha1
+kind: Resiliency
+metadata:
+  name: lending-resiliency
+spec:
+  policies:
+    timeouts:
+      fast: 3s
+    retries:
+      bureauRetry:
+        policy: exponential
+        initialInterval: 500ms
+        maxInterval: 4s
+        maxRetries: 3
+    circuitBreakers:
+      bureauBreaker:
+        maxRequests: 1
+        interval: 30s
+        timeout: 20s
+        trip: consecutiveFailures >= 5
+  targets:
+    apps:
+      credit-service:
+        timeout: fast
+        retry: bureauRetry
+        circuitBreaker: bureauBreaker

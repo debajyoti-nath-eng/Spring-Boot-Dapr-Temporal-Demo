@@ -1,0 +1,15 @@
+# Input binding: Dapr POSTs to /reminder-cron on the app every 20 seconds.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: reminder-cron
+spec:
+  type: bindings.cron
+  version: v1
+  metadata:
+    - name: schedule
+      value: "@every 20s"
+    - name: direction
+      value: input
+scopes:
+  - notification-service

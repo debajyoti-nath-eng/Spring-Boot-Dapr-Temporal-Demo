@@ -1,0 +1,8 @@
+target/
+.dapr/
+*.log
+*.db
+.idea/
+*.iml
+.vscode/
+cp.txt

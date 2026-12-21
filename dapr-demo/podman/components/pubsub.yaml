@@ -1,0 +1,17 @@
+# Pub/sub building block on Redis Streams. For Kafka use pubsub.kafka, for Azure Service Bus
+# pubsub.azure.servicebus.topics; publishers and subscribers keep the same code.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: pubsub
+spec:
+  type: pubsub.redis
+  version: v1
+  metadata:
+    - name: redisHost
+      value: redis:6379
+    - name: redisPassword
+      value: ""
+scopes:
+  - loan-service
+  - notification-service
