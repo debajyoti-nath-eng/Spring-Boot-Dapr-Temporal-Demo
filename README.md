@@ -28,6 +28,13 @@ temporal-demo/
   src/test/java/.../LoanApprovalWorkflowTest.java
 ```
 
+## Documentation
+
+- [Architecture Overview](docs/ARCHITECTURE.md) - component diagrams, deployment,
+  sequence flows, state machines, APIs, and reliability characteristics.
+- [Business Concept and Loan Processing Guide](docs/BUSINESS.md) - participants,
+  policy rules, customer journey, scenarios, outcomes, risks, and KPIs.
+
 ## Build and test
 
 ```bash
